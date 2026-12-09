@@ -1,0 +1,133 @@
+<!--Креирајте веб-страница која ги визуализира оценките од рецензиите на мобилни телефони. Страницата треба да прикаже bar chart кој ја
+покажува просечната оценка по категорија (камера, батерија, екран, перформанси), пресметана врз основа на сите телефони. Исто така, на
+ страницата треба да има line chart кој ги прикажува оценките на избраниот телефон по сите категории. Корисникот може да го избере
+ телефонот преку паѓачко мени.
+При промена на изборот, линискиот дијаграм треба автоматски да се ажурира со оценките на тој телефон.-->
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Phone Review Scores</title>
+
+    <script src="https://cdn.plot.ly/plotly-3.3.0.min.js"
+            charset="utf-8"></script>
+</head>
+
+<body>
+
+<h1>Phone review scores</h1>
+
+<div id="averageChart"></div>
+
+<label for="phoneSelect">Phone:</label>
+<select id="phoneSelect" onchange="updateChart()">
+    <option value="Nova X">Nova X</option>
+    <option value="Orbit 5">Orbit 5</option>
+    <option value="Luma Pro">Luma Pro</option>
+</select>
+
+<div id="phoneChart"></div>
+
+
+<script>
+    const phones = [
+        {
+            model: "Nova X",
+            ratings: {
+                Camera: 82,
+                Battery: 74,
+                Display: 90,
+                Performance: 86
+            }
+        },
+        {
+            model: "Orbit 5",
+            ratings: {
+                Camera: 68,
+                Battery: 88,
+                Display: 72,
+                Performance: 70
+            }
+        },
+        {
+            model: "Luma Pro",
+            ratings: {
+                Camera: 91,
+                Battery: 79,
+                Display: 94,
+                Performance: 93
+            }
+        }
+    ];
+
+
+    let categories = Object.keys(phones[0].ratings);
+    let averages = [];
+    categories.forEach(category => {
+        let sum = 0;
+        phones.forEach(phone => {
+            sum += phone.ratings[category];
+        });
+        averages.push(sum / phones.length);
+    });
+
+
+    let barData = [{
+        x: categories,
+        y: averages,
+        type: "bar"
+    }];
+
+    let barLayout = {
+        title: "Average rating per category (all phones)",
+        xaxis: {
+            title: "Category"
+        },
+        yaxis: {
+            title: "Average rating",
+            range: [0, 100]
+        }
+    };
+
+    Plotly.newPlot("averageChart", barData, barLayout);
+
+
+    function updateChart() {
+
+        let selectedModel =
+            document.getElementById("phoneSelect").value;
+
+        let selectedPhone = phones.find(
+            phone => phone.model === selectedModel
+        );
+
+        let lineData = [{
+            x: categories,
+            y: categories.map(category =>
+                selectedPhone.ratings[category]
+            ),
+            type: "scatter",
+            mode: "lines+markers"
+        }];
+
+        let lineLayout = {
+            title: "Ratings of " + selectedModel + " by category",
+            xaxis: {
+                title: "Category"
+            },
+            yaxis: {
+                title: "Rating",
+                range: [0, 100]
+            }
+        };
+
+        Plotly.newPlot("phoneChart", lineData, lineLayout);
+
+    }
+
+    updateChart();
+
+</script>
+
+</body>
+</html>

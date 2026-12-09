@@ -1,0 +1,145 @@
+<!--Креирајте веб-страница која ги визуализира неделните тренинзи на повеќе спортисти. Страницата треба да содржи scatter plot кој го прикажува 
+дневното времетраење на тренингот (во минути) за сите спортисти во изминатата недела. Дополнително, на страницата треба да има pie chart кој ја 
+прикажува распределбата на активностите (трчање, возење велосипед, пливање) за избраниот спортист. 
+Корисникот може да избере спортист преку паѓачко мени. При промена на избраниот спортист, кружниот дијаграм треба автоматски да се ажурира.-->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Athlete Training Visualization</title>
+
+    <script src="https://cdn.plot.ly/plotly-3.3.0.min.js"
+            charset="utf-8"></script>
+</head>
+
+<body>
+
+<h1>Weekly athlete training</h1>
+
+<div id="scatterChart"></div>
+
+<label for="athleteSelect">Athlete:</label>
+<select id="athleteSelect" onchange="updatePieChart()">
+    <option value="Ana">Ana</option>
+    <option value="Petar">Petar</option>
+    <option value="Elena">Elena</option>
+</select>
+
+<div id="pieChart"></div>
+
+<script>
+
+    const trainingData = [
+        {
+            athlete: "Ana",
+            week: [
+                {day: "Mon", minutes: 55, activity: "Running"},
+                {day: "Tue", minutes: 65, activity: "Cycling"},
+                {day: "Wed", minutes: 50, activity: "Running"},
+                {day: "Thu", minutes: 45, activity: "Swimming"},
+                {day: "Fri", minutes: 60, activity: "Running"},
+                {day: "Sat", minutes: 70, activity: "Cycling"},
+                {day: "Sun", minutes: 65, activity: "Running"}
+            ]
+        },
+        {
+            athlete: "Petar",
+            week: [
+                {day: "Mon", minutes: 25, activity: "Swimming"},
+                {day: "Tue", minutes: 20, activity: "Cycling"},
+                {day: "Wed", minutes: 15, activity: "Swimming"},
+                {day: "Thu", minutes: 30, activity: "Cycling"},
+                {day: "Fri", minutes: 35, activity: "Running"},
+                {day: "Sat", minutes: 40, activity: "Cycling"},
+                {day: "Sun", minutes: 30, activity: "Running"}
+            ]
+        },
+        {
+            athlete: "Elena",
+            week: [
+                {day: "Mon", minutes: 85, activity: "Cycling"},
+                {day: "Tue", minutes: 90, activity: "Running"},
+                {day: "Wed", minutes: 95, activity: "Running"},
+                {day: "Thu", minutes: 85, activity: "Cycling"},
+                {day: "Fri", minutes: 80, activity: "Running"},
+                {day: "Sat", minutes: 100, activity: "Running"},
+                {day: "Sun", minutes: 95, activity: "Running"}
+            ]
+        }
+    ];
+
+
+    let scatterData = [];
+
+    trainingData.forEach(athlete => {
+
+        let trace = {
+            x: athlete.week.map(day => day.day),
+            y: athlete.week.map(day => day.minutes),
+            name: athlete.athlete,
+            type: "scatter",
+            mode: "lines+markers"
+        };
+
+        scatterData.push(trace);
+
+    });
+
+
+    let scatterLayout = {
+        title: "Daily training time of all athletes",
+        xaxis: {
+            title: "Day"
+        },
+        yaxis: {
+            title: "Training time (minutes)"
+        }
+    };
+
+    Plotly.newPlot("scatterChart", scatterData, scatterLayout);
+
+
+    function updatePieChart() {
+
+        let selectedName =
+            document.getElementById("athleteSelect").value;
+
+        let selectedAthlete = trainingData.find(
+            athlete => athlete.athlete === selectedName
+        );
+
+
+        // Calculate total minutes per activity
+
+        let activities = {};
+
+        selectedAthlete.week.forEach(day => {
+
+            if (!activities[day.activity]) {
+                activities[day.activity] = 0;
+            }
+
+            activities[day.activity] += day.minutes;
+
+        });
+
+        let pieData = [{
+            labels: Object.keys(activities),
+            values: Object.values(activities),
+            type: "pie"
+        }];
+
+        let pieLayout = {
+            title: "Activity distribution of " + selectedName
+        };
+
+        Plotly.newPlot("pieChart", pieData, pieLayout);
+
+    }
+
+    updatePieChart();
+
+</script>
+
+</body>
+</html>
